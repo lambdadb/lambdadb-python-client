@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.18.0
+
+Stable release without a release candidate. The owner approved skipping the
+release candidate on 2026-12-02; this overrides the release-candidate-first
+sequence in [RELEASING.md](RELEASING.md#stable-releases) for this release only.
 
 - Aligned with the public OpenAPI contract 1.3.0, `reference/api/openapi.json`
   in [lambdadb/docs](https://github.com/lambdadb/docs) at commit
