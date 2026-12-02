@@ -359,6 +359,24 @@ def test_create_payload_index_normalizes_existing_index_models() -> None:
     assert fake.collections.updated == []
 
 
+@pytest.mark.parametrize("num_docs", [0, 3])
+def test_create_payload_index_accepts_existing_text_field_with_substring_index(num_docs: int) -> None:
+    from lambdadb.compat.qdrant import QdrantCompatClient, models
+
+    fake = FakeLambdaDB()
+    fake.collections.num_docs = num_docs
+    fake.collections.index_configs = {"body": {"type": "text", "substringIndex": True}}
+    client = QdrantCompatClient(fake)
+
+    assert client.create_payload_index(
+        collection_name="docs",
+        field_name="body",
+        field_schema=models.PayloadSchemaType.TEXT,
+    )
+
+    assert fake.collections.updated == []
+
+
 def test_upsert_maps_points_to_documents() -> None:
     from lambdadb.compat.qdrant import QdrantCompatClient, models
 

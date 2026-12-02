@@ -284,6 +284,9 @@ two-character tokens. Each selected analyzer processes the field independently;
 language detection is not automatic. Omit `analyzers` to use the server default
 `["standard"]`. An empty list is sent as-is and does not select that default;
 duplicates are also passed through, though selecting each name once is recommended.
+The server rejects a new text field with an empty list unless it also sets
+`substring_index=True` (see [Substring filters](#substring-filters)); fields
+stored earlier with an empty list stay valid.
 See [Choose text analyzers](https://github.com/lambdadb/docs/blob/3bda642f2e7f4f26432f1dfdcb076f656d50f873/guides/collections/choose-text-analyzers.mdx)
 for selection tradeoffs for the original 16 names shipped in `0.10.0`.
 The `0.11.0` release adds 33 presets, pinned to
@@ -340,6 +343,67 @@ Counts cover all matching documents; `total` remains the number of returned
 documents. `query_async()` accepts the same arguments. Existing data must be
 rebuilt into a new Collection before using this index format. See
 [keyword facets](docs/keyword-facets.md) for query support, limits, and migration.
+
+### Substring filters
+
+A `substring` clause matches documents whose text field contains a literal
+value exactly, including spaces, punctuation, and line breaks. The field needs
+`substring_index=True`, which can be set only when the collection is created;
+with `analyzers=[]` it indexes the field for substring filters alone.
+
+```python
+from typing import Dict
+
+index_configs: Dict[str, models.IndexConfigsUnion] = {
+    "body": models.IndexConfigsText(
+        type=models.TypeText.TEXT,
+        analyzers=[models.Analyzer.ENGLISH],
+        substring_index=True,
+    ),
+    "sku": models.IndexConfigsText(
+        type=models.TypeText.TEXT, analyzers=[], substring_index=True
+    ),
+    "status": models.IndexConfigs(type=models.Type.KEYWORD),
+}
+client.collections.create(collection_name="tickets", index_configs=index_configs)
+
+tickets = client.collection("tickets")
+refund = {"substring": {"field": "body", "value": "refund", "ignoreCase": True}}
+result = tickets.query(
+    query={"bool": [
+        {"queryString": {"query": "status:open"}, "occur": "must"},
+        {**refund, "occur": "filter"},
+    ]},
+)
+for page in tickets.docs.list_pages(filter_=refund):
+    print(len(page))
+```
+
+The clause is accepted in any query or filter position, including `bool`
+clauses, `knn` filters, fusion subqueries, queries with facets, document list
+filters, and filter deletes, and it never contributes to the score. `value` is
+a nonempty string of at most 8192 UTF-8 bytes. `ignoreCase: True` compares both
+sides after Unicode 16.0.0 simple case folding, without normalization; omitted
+or `None` compares code points as they are. Nested fields use a dotted path.
+The SDK passes the clause through unchanged; the server validates it.
+
+A read that would expand too many index terms or verify too many documents
+raises `BadRequestError` (HTTP 400) without partial results; add more selective
+filters or use a longer value. A document list ends the page early instead of
+failing when document verification reaches the server's limit, so a response
+can hold fewer than `size` documents, or none, while `next_page_token` is
+present. A list still raises `BadRequestError` for the index-term limit, and
+when the read has to verify a filter delete with a substring filter that is not
+yet built into the index and that verification reaches the limit.
+`docs.list_pages()` and `list_pages_async()` follow the token until it is absent.
+
+`substring_index` cannot be added, changed, or removed on an existing field.
+Collection, Branch, Tag, and Alias reads return it, so an `index_configs`
+mapping read from the server can be sent back unchanged in an update. Only
+text fields take it. The SDK's models for other top-level field types ignore
+unknown keys, so `substringIndex` on such a field is dropped before the request
+instead of being rejected by the server; inside `objectIndexConfigs` it is
+sent unchanged and the server rejects it with HTTP 400.
 
 ### List collections, one page (sync / async)
 

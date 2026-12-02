@@ -89,7 +89,7 @@ class ListDocsExtendedRequestBodyTypedDict(TypedDict):
     page_token: NotRequired[str]
     r"""Opaque position in the requested order. Repeat the original request with next_page_token as page_token; each page reads the latest data visible to the ref. A malformed token, incompatible sort value, or changed request conditions return 400."""
     filter_: NotRequired[Dict[str, Any]]
-    r"""Filter applied before pagination."""
+    r"""Filter applied before pagination: queryString, substring, or a bool of them."""
     partition_filter: NotRequired[PartitionFilterTypedDict]
     fields: NotRequired[FieldsSelectorUnionTypedDict]
     r"""An object to specify a list of field names to include and/or exclude in the result."""
@@ -112,7 +112,7 @@ class ListDocsExtendedRequestBody(BaseModel):
     r"""Opaque position in the requested order. Repeat the original request with next_page_token as page_token; each page reads the latest data visible to the ref. A malformed token, incompatible sort value, or changed request conditions return 400."""
 
     filter_: Annotated[Optional[Dict[str, Any]], pydantic.Field(alias="filter")] = None
-    r"""Filter applied before pagination."""
+    r"""Filter applied before pagination: queryString, substring, or a bool of them."""
 
     partition_filter: Annotated[
         Optional[PartitionFilter], pydantic.Field(alias="partitionFilter")
@@ -223,6 +223,7 @@ class ListDocsResponseTypedDict(TypedDict):
     results: List[Dict[str, Any]]
     r"""List of result items (documents or items with 'doc' key)."""
     next_page_token: NotRequired[str]
+    r"""Present while more documents may follow. A page can hold fewer documents than requested, or none, while it is present, for example when verifying a substring filter reaches the server's limit; follow it until it is absent."""
     is_docs_inline: bool
     r"""Whether the list of documents is included."""
     docs_url: NotRequired[str]
@@ -243,6 +244,7 @@ class ListDocsResponse(BaseModel):
     next_page_token: Annotated[Optional[str], pydantic.Field(alias="nextPageToken")] = (
         None
     )
+    r"""Present while more documents may follow. A page can hold fewer documents than requested, or none, while it is present, for example when verifying a substring filter reaches the server's limit; follow it until it is absent."""
 
     is_docs_inline: Annotated[bool, pydantic.Field(alias="isDocsInline")]
     r"""Whether the list of documents is included."""
