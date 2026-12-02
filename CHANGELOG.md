@@ -4,12 +4,13 @@
 
 - Aligned with the public OpenAPI contract 1.3.0, `reference/api/openapi.json`
   in [lambdadb/docs](https://github.com/lambdadb/docs) at commit
-  `DOCS-COMMIT-PENDING`
+  [`a94d851ce9842551dc82a875ad662137b0069884`](https://github.com/lambdadb/docs/commit/a94d851ce9842551dc82a875ad662137b0069884)
   (SHA-256 `1b7956ef580757a5d1a69e8d8dcd5cbfb756524814449811062c8fa9b714e469`),
   synced from backend commit
   [`5a95f52378b18108e81f95829d7d36ec7694af00`](https://github.com/lambdadb/lambdadb/commit/5a95f52378b18108e81f95829d7d36ec7694af00).
-  `OPENAPI_DOC_VERSION` stays `1.3.0` because the spec's `info.version` did not
-  change. A source pin does not establish deployment.
+  `API_CONTRACT_REVISION` now reports this docs commit; `OPENAPI_DOC_VERSION`
+  stays `1.3.0` because the spec's `info.version` did not change. A source pin
+  does not establish deployment.
 - Add `substring_index` (`substringIndex`, optional, `None` by default) to
   `models.IndexConfigsText` and its TypedDict. It builds an exact substring
   index for the `substring` filter clause and can be enabled only when the

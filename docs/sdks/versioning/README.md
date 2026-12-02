@@ -2,7 +2,7 @@
 
 The Python SDK implements the collection-scoped Data Versioning contract from
 `reference/api/openapi.json` (API version 1.3.0) at docs revision
-[`9a1f563b9b53bc29e5278105f8fc8c25a17e0cb8`](https://github.com/lambdadb/docs/commit/9a1f563b9b53bc29e5278105f8fc8c25a17e0cb8).
+[`a94d851ce9842551dc82a875ad662137b0069884`](https://github.com/lambdadb/docs/commit/a94d851ce9842551dc82a875ad662137b0069884).
 
 ## Branch, Tag, and Alias lifecycle
 
