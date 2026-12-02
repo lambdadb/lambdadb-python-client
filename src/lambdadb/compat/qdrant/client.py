@@ -164,7 +164,10 @@ class QdrantCompatClient:
         collection = self._current_collection(collection_name)
         existing_index_configs = self._current_index_configs(collection)
         payload_index_config = payload_schema_to_index_configs({field_name: field_schema})
-        if all(existing_index_configs.get(field) == config for field, config in payload_index_config.items()):
+        if all(
+            self._without_substring_index(existing_index_configs.get(field)) == config
+            for field, config in payload_index_config.items()
+        ):
             return True
         num_docs = getattr(collection, "num_docs", 0) or 0
         if num_docs > 0:
@@ -536,6 +539,14 @@ class QdrantCompatClient:
         if similarity_value == "euclidean":
             return models.Distance.EUCLID
         raise UnsupportedQdrantFeatureError(f"LambdaDB similarity {similarity_value!r} cannot be represented as a Qdrant distance")
+
+    @staticmethod
+    def _without_substring_index(index_config: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+        # A Qdrant payload schema cannot express a substring index, so an existing text field
+        # with one still satisfies a request for the same text index.
+        if index_config is None:
+            return None
+        return {key: value for key, value in index_config.items() if key != "substringIndex"}
 
     @staticmethod
     def _plain_index_config(index_config: Any) -> Dict[str, Any]:

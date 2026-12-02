@@ -22,6 +22,7 @@ class TypeObject(str, Enum):
 class IndexConfigsObjectTypedDict(TypedDict):
     type: TypeObject
     object_index_configs: Dict[str, Any]
+    r"""The fields inside the object, keyed by field name; may be empty. Each value is a field configuration of its own type, as at the top level, and is sent unchanged. The server applies the rules of each type at every depth: it rejects ``analyzers`` on a vector or object field and ``objectIndexConfigs`` on a vector field with HTTP 400."""
     description: NotRequired[Optional[str]]
     r"""Optional free-form explanation of what the field holds, up to 255 characters. Returned in collection reads only when set; it never affects indexing. On create, omitting it means no description. On update, omitting it or sending None keeps the stored description, an empty string clears it, and any other value replaces it without reindexing. Not accepted on the server-managed id field."""
 
@@ -32,6 +33,7 @@ class IndexConfigsObject(BaseModel):
     object_index_configs: Annotated[
         Dict[str, Any], pydantic.Field(alias="objectIndexConfigs")
     ]
+    r"""The fields inside the object, keyed by field name; may be empty. Each value is a field configuration of its own type, as at the top level, and is sent unchanged. The server applies the rules of each type at every depth: it rejects ``analyzers`` on a vector or object field and ``objectIndexConfigs`` on a vector field with HTTP 400."""
 
     description: Optional[str] = pydantic.Field(default=None, max_length=255)
     r"""Optional free-form explanation of what the field holds, up to 255 characters. Returned in collection reads only when set; it never affects indexing. On create, omitting it means no description. On update, omitting it or sending None keeps the stored description, an empty string clears it, and any other value replaces it without reindexing. Not accepted on the server-managed id field."""
@@ -363,6 +365,8 @@ class IndexConfigsTextTypedDict(TypedDict):
     type: TypeText
     analyzers: NotRequired[List[Analyzer]]
     r"""Text analyzers to apply to this field. Use the lowercase names listed below and avoid duplicates. Defaults to ["standard"] when omitted. Each selected analyzer indexes the field separately; language detection is not automatic. An empty array does not use the default. See the Choose text analyzers guide for Chinese and CJK tradeoffs. All names are fixed presets for text fields; keyword is an analyzer, not the keyword field type. Custom pipelines and analyzer options are not supported. Nepali, Tamil, and Telugu are Lucene extensions, not shared Elasticsearch/OpenSearch support."""
+    substring_index: NotRequired[Optional[bool]]
+    r"""Builds an exact substring index so that ``substring`` filter clauses can name this text field. It can be enabled only when the collection is created: the server rejects adding, changing or removing it on an existing field, and a new field that enables it in an update, with HTTP 400. With an empty ``analyzers`` list it indexes the field for substring filters alone; a new text field with an empty ``analyzers`` list and without this setting is rejected with HTTP 400. ``False`` and ``None`` mean the same as omitting it; ``None`` is not sent. Collection, Branch, Tag and Alias reads return it, so a schema read back from the server can be sent unchanged in an update."""
     description: NotRequired[Optional[str]]
     r"""Optional free-form explanation of what the field holds, up to 255 characters. Returned in collection reads only when set; it never affects indexing. On create, omitting it means no description. On update, omitting it or sending None keeps the stored description, an empty string clears it, and any other value replaces it without reindexing. Not accepted on the server-managed id field."""
 
@@ -373,12 +377,17 @@ class IndexConfigsText(BaseModel):
     analyzers: Optional[List[Analyzer]] = None
     r"""Text analyzers to apply to this field. Use the lowercase names listed below and avoid duplicates. Defaults to ["standard"] when omitted. Each selected analyzer indexes the field separately; language detection is not automatic. An empty array does not use the default. See the Choose text analyzers guide for Chinese and CJK tradeoffs. All names are fixed presets for text fields; keyword is an analyzer, not the keyword field type. Custom pipelines and analyzer options are not supported. Nepali, Tamil, and Telugu are Lucene extensions, not shared Elasticsearch/OpenSearch support."""
 
+    substring_index: Annotated[
+        Optional[bool], pydantic.Field(alias="substringIndex")
+    ] = None
+    r"""Builds an exact substring index so that ``substring`` filter clauses can name this text field. It can be enabled only when the collection is created: the server rejects adding, changing or removing it on an existing field, and a new field that enables it in an update, with HTTP 400. With an empty ``analyzers`` list it indexes the field for substring filters alone; a new text field with an empty ``analyzers`` list and without this setting is rejected with HTTP 400. ``False`` and ``None`` mean the same as omitting it; ``None`` is not sent. Collection, Branch, Tag and Alias reads return it, so a schema read back from the server can be sent unchanged in an update."""
+
     description: Optional[str] = pydantic.Field(default=None, max_length=255)
     r"""Optional free-form explanation of what the field holds, up to 255 characters. Returned in collection reads only when set; it never affects indexing. On create, omitting it means no description. On update, omitting it or sending None keeps the stored description, an empty string clears it, and any other value replaces it without reindexing. Not accepted on the server-managed id field."""
 
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["analyzers", "description"])
+        optional_fields = set(["analyzers", "substringIndex", "description"])
         serialized = handler(self)
         m = {}
 

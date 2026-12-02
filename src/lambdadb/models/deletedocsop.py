@@ -16,7 +16,7 @@ class DeleteDocsRequestBodyTypedDict(TypedDict):
     ids: NotRequired[List[str]]
     r"""A list of document IDs."""
     filter_: NotRequired[Dict[str, Any]]
-    r"""Query filter."""
+    r"""Query filter: queryString, substring, or a bool of them."""
     partition_filter: NotRequired[PartitionFilterTypedDict]
     branch: NotRequired[str]
 
@@ -28,7 +28,7 @@ class DeleteDocsRequestBody(BaseModel):
     r"""A list of document IDs."""
 
     filter_: Annotated[Optional[Dict[str, Any]], pydantic.Field(alias="filter")] = None
-    r"""Query filter."""
+    r"""Query filter: queryString, substring, or a bool of them."""
 
     partition_filter: Annotated[
         Optional[PartitionFilter], pydantic.Field(alias="partitionFilter")

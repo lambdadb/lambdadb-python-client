@@ -1,5 +1,41 @@
 # Changelog
 
+## Unreleased
+
+- Aligned with the public OpenAPI contract 1.3.0, `reference/api/openapi.json`
+  in [lambdadb/docs](https://github.com/lambdadb/docs) at commit
+  [`a94d851ce9842551dc82a875ad662137b0069884`](https://github.com/lambdadb/docs/commit/a94d851ce9842551dc82a875ad662137b0069884)
+  (SHA-256 `1b7956ef580757a5d1a69e8d8dcd5cbfb756524814449811062c8fa9b714e469`),
+  synced from backend commit
+  [`5a95f52378b18108e81f95829d7d36ec7694af00`](https://github.com/lambdadb/lambdadb/commit/5a95f52378b18108e81f95829d7d36ec7694af00).
+  `API_CONTRACT_REVISION` now reports this docs commit; `OPENAPI_DOC_VERSION`
+  stays `1.3.0` because the spec's `info.version` did not change. A source pin
+  does not establish deployment.
+- Add `substring_index` (`substringIndex`, optional, `None` by default) to
+  `models.IndexConfigsText` and its TypedDict. It builds an exact substring
+  index for the `substring` filter clause and can be enabled only when the
+  collection is created. `analyzers=[]` with `substring_index=True` indexes a
+  text field for substring filters alone; the server rejects a new text field
+  with `analyzers=[]` and without it. Collection creation sends it, and
+  Collection, Branch, Tag and Alias reads return it. Previously the SDK dropped
+  the key in both directions, so a collection or Branch update built from a
+  read of a field with a substring index would have asked the server to remove
+  it and failed with HTTP 400. `None` is not sent. Models of other field types
+  still drop the key instead of sending it for the server to reject.
+- The Qdrant compatibility `create_payload_index()` still treats an existing
+  text field that has a substring index as the requested text index: it
+  returns `True` without a request and leaves the field unchanged.
+- Document the `substring` clause for queries, document list filters and filter
+  deletes. Queries and filters stay free-form dictionaries, so the clause needs
+  no new type and the SDK adds no client-side validation. A document list with
+  a substring filter can return fewer than `size` documents, or none, while
+  `next_page_token` is present; `docs.list_pages()` and `list_pages_async()`
+  keep following the token until it is absent.
+- Document that the server validates the fields inside `objectIndexConfigs` by
+  the rules of their type at every depth and returns HTTP 400 for `analyzers`
+  on a vector or object field and for `objectIndexConfigs` on a vector field.
+  The SDK still sends nested field configurations unchanged.
+
 ## 0.17.1
 
 - Fix Qdrant filters in query, scroll, and delete. A standalone `must_not`

@@ -18,7 +18,7 @@ from typing_extensions import Annotated, NotRequired, TypedDict
 
 class QueryCollectionRequestBodyTypedDict(TypedDict):
     query: NotRequired[Dict[str, Any]]
-    r"""Query object."""
+    r"""Query object. A substring clause is accepted in any clause position."""
     rerank: NotRequired[Optional[RerankConfigTypedDict]]
     facets: NotRequired[Dict[str, FacetRequestTypedDict]]
     candidate_size: NotRequired[int]
@@ -41,7 +41,7 @@ class QueryCollectionRequestBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     query: Optional[Dict[str, Any]] = None
-    r"""Query object."""
+    r"""Query object. A substring clause is accepted in any clause position."""
 
     rerank: Optional[RerankConfig] = None
     facets: Optional[Dict[str, FacetRequest]] = None

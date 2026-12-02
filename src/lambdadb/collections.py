@@ -1391,7 +1391,7 @@ class Collections(BaseSDK):
         r"""Search a collection with a query and return the most similar documents.
 
         :param collection_name: Collection name.
-        :param query: Query object; omit to match all documents.
+        :param query: Query object; omit to match all documents. A substring clause is accepted in any clause position.
         :param facets: Up to five keyword fields and their bucket limits (default 10, maximum 100).
         :param candidate_size: Bayesian candidate budget without rerank (size <= candidate_size <= 1000). With rerank, omit and use rerank.candidate_size; unsupported for other queries.
         :param rerank: Optional per-query native reranking. The server runs reranking and handles provider credentials. Omitted/null preserves search behavior; no provider API key is required.
@@ -1558,7 +1558,7 @@ class Collections(BaseSDK):
         r"""Search a collection with a query and return the most similar documents.
 
         :param collection_name: Collection name.
-        :param query: Query object; omit to match all documents.
+        :param query: Query object; omit to match all documents. A substring clause is accepted in any clause position.
         :param facets: Up to five keyword fields and their bucket limits (default 10, maximum 100).
         :param candidate_size: Bayesian candidate budget without rerank (size <= candidate_size <= 1000). With rerank, omit and use rerank.candidate_size; unsupported for other queries.
         :param rerank: Optional per-query native reranking. The server runs reranking and handles provider credentials. Omitted/null preserves search behavior; no provider API key is required.

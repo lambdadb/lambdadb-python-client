@@ -1,4 +1,4 @@
-"""Generate only analyzer declarations and references from the pinned schema."""
+"""Generate analyzer declarations from the pinned schema and the text field model reference."""
 
 from __future__ import annotations
 
@@ -43,6 +43,15 @@ def generated_files() -> dict[Path, str]:
     )
     if count != 2:
         raise ValueError("Expected model and TypedDict analyzer descriptions")
+    # The substring_index docstring is maintained by hand, once in the model and once in its
+    # TypedDict; the reference table repeats it, and the two copies must stay identical.
+    substring_index = re.search(
+        r'    substring_index: NotRequired\[Optional\[bool\]\]\n    r"""([^\n]*)"""', model
+    )
+    if substring_index is None:
+        raise ValueError("Expected the IndexConfigsText substring_index description")
+    if model.count(f'    r"""{substring_index[1]}"""') != 2:
+        raise ValueError("Expected identical model and TypedDict substring_index descriptions")
 
     analyzer_doc = "# Analyzer\n\n## Values\n\n| Name | Value |\n| --- | --- |\n"
     analyzer_doc += "".join(f"| `{name.upper()}` | {name} |\n" for name in names)
@@ -53,6 +62,9 @@ def generated_files() -> dict[Path, str]:
         "| `type` | [models.TypeText](typetext.md) | :heavy_check_mark: | N/A |\n"
         "| `analyzers` | List[[models.Analyzer](analyzer.md)] | :heavy_minus_sign: | "
         + description
+        + " |\n"
+        "| `substring_index` | *Optional[bool]* | :heavy_minus_sign: | "
+        + substring_index[1].replace("``", "`")
         + " |\n"
         "| `description` | *Optional[str]* | :heavy_minus_sign: | "
         + FIELD_DESCRIPTION

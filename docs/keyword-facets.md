@@ -30,6 +30,8 @@ document downloads. Without a facet request, existing responses may omit facets.
 Use queryString, bool combinations of supported queries, or no query. Vector,
 sparse-vector, hybrid, numeric/date range facets, and excluding a facet's own filter
 are outside this contract. Existing ref and consistentRead constraints still apply.
+A server with [substring filters](../README.md#substring-filters) also accepts a
+substring clause in a query with facets.
 At more than 10,000 distinct (field, value) buckets or 262,144 UTF-8 bytes of distinct
 values across fields, the server returns HTTP 400 instead of partial counts.
 

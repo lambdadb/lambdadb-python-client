@@ -304,7 +304,7 @@ class Docs(BaseSDK):
         :param collection_name: Collection name.
         :param size: Max number of documents to return at once (1-1000, default 100).
         :param page_token: Opaque position in the requested order. Repeat the original request, including ``size``, with ``next_page_token`` as ``page_token``; each page reads the latest data visible to the ref. A malformed token, an incompatible sort value, or changed request conditions raise ``BadRequestError``.
-        :param filter_: Filter applied before pagination.
+        :param filter_: Filter applied before pagination: queryString, substring, or a bool of them.
         :param partition_filter:
         :param fields: Field selector.
         :param include_vectors: Set to true to include vector values in the response.
@@ -460,7 +460,7 @@ class Docs(BaseSDK):
         :param collection_name: Collection name.
         :param size: Max number of documents to return at once (1-1000, default 100).
         :param page_token: Opaque position in the requested order. Repeat the original request, including ``size``, with ``next_page_token`` as ``page_token``; each page reads the latest data visible to the ref. A malformed token, an incompatible sort value, or changed request conditions raise ``BadRequestError``.
-        :param filter_: Filter applied before pagination.
+        :param filter_: Filter applied before pagination: queryString, substring, or a bool of them.
         :param partition_filter:
         :param fields: Field selector.
         :param include_vectors: Set to true to include vector values in the response.
@@ -1559,7 +1559,7 @@ class Docs(BaseSDK):
 
         :param collection_name: Collection name.
         :param ids: A list of document IDs.
-        :param filter_: Query filter.
+        :param filter_: Query filter: queryString, substring, or a bool of them.
         :param partition_filter:
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -1691,7 +1691,7 @@ class Docs(BaseSDK):
 
         :param collection_name: Collection name.
         :param ids: A list of document IDs.
-        :param filter_: Query filter.
+        :param filter_: Query filter: queryString, substring, or a bool of them.
         :param partition_filter:
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method

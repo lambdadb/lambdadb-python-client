@@ -307,6 +307,9 @@ class CollectionDocs:
         Every request repeats the same arguments and requests ``min(size, 1000)``
         documents, because a page token is bound to the request conditions,
         including the size; responses are regrouped into pages of ``size``.
+        A response can hold fewer documents than requested, or none, while
+        ``next_page_token`` is present, for example with a substring filter;
+        iteration follows the token until it is absent.
         """
         r, s, t, h = _merge_options(options, UNSET, None, None, None)
         current_page_token = page_token
@@ -822,7 +825,11 @@ class CollectionDocs:
         timeout_ms: Optional[int] = None,
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.MessageResponse:
-        """Delete documents from ``branch`` (default: ``main``)."""
+        """Delete documents from ``branch`` (default: ``main``).
+
+        ``query_filter`` (or the legacy ``filter_``) is a queryString, substring,
+        or bool filter object, sent unchanged.
+        """
         effective_filter = query_filter if query_filter is not None else filter_
         r, s, t, h = _merge_options(options, retries, server_url, timeout_ms, http_headers)
         return self._docs.delete(
