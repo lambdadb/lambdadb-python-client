@@ -23,6 +23,8 @@ class QueryCollectionRequestBodyTypedDict(TypedDict):
     facets: NotRequired[Dict[str, FacetRequestTypedDict]]
     candidate_size: NotRequired[int]
     r"""Bayesian candidate budget without rerank; use rerank.candidate_size with rerank."""
+    include_subquery_scores: NotRequired[bool]
+    r"""Return the retrieval score of each subquery of a top-level hybrid query (rrf, bayesian, mm, or l2) with every result. The server rejects other queries with 400. No client default; omitted means false."""
     size: NotRequired[int]
     r"""Number of documents to return, up to 1000. Zero requires at least one facet."""
     consistent_read: NotRequired[bool]
@@ -47,6 +49,10 @@ class QueryCollectionRequestBody(BaseModel):
     facets: Optional[Dict[str, FacetRequest]] = None
     candidate_size: Annotated[Optional[int], pydantic.Field(alias="candidateSize")] = None
     r"""Bayesian candidate budget without rerank; validated by the server. No client default."""
+    include_subquery_scores: Annotated[
+        Optional[bool], pydantic.Field(alias="includeSubqueryScores")
+    ] = None
+    r"""Return the retrieval score of each subquery of a top-level hybrid query (rrf, bayesian, mm, or l2) with every result. The server rejects other queries with 400. No client default; omitted means false."""
     size: Optional[int] = None
     r"""Number of documents to return, up to 1000. Zero requires at least one facet."""
 
@@ -99,6 +105,7 @@ class QueryCollectionRequestBody(BaseModel):
             [
                 "size",
                 "candidateSize",
+                "includeSubqueryScores",
                 "query",
                 "facets",
                 "rerank",
@@ -149,6 +156,8 @@ class QueryCollectionDocTypedDict(TypedDict):
     r"""Collection name."""
     doc: Dict[str, Any]
     retrieval_score: NotRequired[float]
+    subquery_scores: NotRequired[List[Optional[float]]]
+    r"""Retrieval score of each hybrid subquery, in request order, before fusion and without the subquery's own boost. None means that the document is outside the candidates retrieved for that subquery, not that it does not match; zero is a computed score. Present only when include_subquery_scores is true; outside the document body."""
     score: NotRequired[float]
     r"""Final ordering score: an evaluation score in [0, 1] on applied reranking, otherwise the retrieval/fusion score. Not a relevance probability."""
 
@@ -162,12 +171,17 @@ class QueryCollectionDoc(BaseModel):
     retrieval_score: Annotated[Optional[float], pydantic.Field(alias="retrievalScore")] = None
     r"""Original retrieval/fusion score, present only when reranking is applied; outside the document body."""
 
+    subquery_scores: Annotated[
+        Optional[List[Optional[float]]], pydantic.Field(alias="subqueryScores")
+    ] = None
+    r"""Retrieval score of each hybrid subquery, in request order, before fusion and without the subquery's own boost. None means that the document is outside the candidates retrieved for that subquery, not that it does not match; zero is a computed score. Present only when include_subquery_scores is true; outside the document body."""
+
     score: Optional[float] = None
     r"""Final ordering score: an evaluation score in [0, 1] on applied reranking, otherwise the retrieval/fusion score. Not a relevance probability."""
 
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["score", "retrievalScore"])
+        optional_fields = set(["score", "retrievalScore", "subqueryScores"])
         serialized = handler(self)
         m = {}
 

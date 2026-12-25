@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- Aligned with the public OpenAPI contract 1.3.0, `reference/api/openapi.json`
+  in [lambdadb/docs](https://github.com/lambdadb/docs) at commit
+  `DOCS-COMMIT-PENDING`
+  (SHA-256 `c3eac831b42bd6c82025145322c6cd3d8a3bf203ef5cbd2b5ca5445358fd9790`),
+  synced from backend commit
+  [`328491388618b8635c2abe5f2dadba67ecf45cbe`](https://github.com/lambdadb/lambdadb/commit/328491388618b8635c2abe5f2dadba67ecf45cbe).
+  `OPENAPI_DOC_VERSION` stays `1.3.0` because the spec's `info.version` did not
+  change. A source pin does not establish deployment.
+- Add `include_subquery_scores` (`includeSubqueryScores`) to all sync and async
+  query methods, `models.QueryCollectionRequestBody` and its TypedDict. It is
+  sent only when supplied. With `True`, each result of a top-level hybrid query
+  (`rrf`, `bayesian`, `mm`, or `l2`) carries `subquery_scores`
+  (`subqueryScores`), the retrieval score of each subquery in request order,
+  including in results downloaded through `docsUrl` and with native reranking.
+  `None` entries mean that the document is outside that subquery's candidates
+  and are kept when a result is serialized. The server returns HTTP 400 for
+  other query types and for subquery scores that are not finite numbers; the
+  SDK adds no client-side validation.
+
 ## 0.18.0
 
 Stable release without a release candidate. The owner approved skipping the

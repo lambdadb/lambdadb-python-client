@@ -1003,6 +1003,7 @@ class Collection:
         rerank: Optional[Union[models.RerankConfig, models.RerankConfigTypedDict]] = None,
         size: Optional[int] = None,
         candidate_size: Optional[int] = None,
+        include_subquery_scores: Optional[bool] = None,
         consistent_read: Optional[bool] = False,
         include_vectors: Optional[bool] = False,
         sort: Optional[List[Dict[str, Any]]] = None,
@@ -1030,6 +1031,8 @@ class Collection:
         Bayesian retrieval without rerank requires ``candidate_size`` with
         ``1 <= size <= candidate_size <= 1000``. With rerank, omit it and use
         ``rerank.candidate_size``. Other query types do not support this field.
+        ``include_subquery_scores=True`` returns the retrieval score of each
+        subquery of a top-level hybrid query as ``subquery_scores`` on every result.
         """
         r, s, t, h = _merge_options(options, retries, server_url, timeout_ms, http_headers)
         response = self._collections.query(
@@ -1039,6 +1042,7 @@ class Collection:
             rerank=rerank,
             size=size,
             candidate_size=candidate_size,
+            include_subquery_scores=include_subquery_scores,
             consistent_read=consistent_read,
             include_vectors=include_vectors,
             sort=sort,
@@ -1064,6 +1068,7 @@ class Collection:
         rerank: Optional[Union[models.RerankConfig, models.RerankConfigTypedDict]] = None,
         size: Optional[int] = None,
         candidate_size: Optional[int] = None,
+        include_subquery_scores: Optional[bool] = None,
         consistent_read: Optional[bool] = False,
         include_vectors: Optional[bool] = False,
         sort: Optional[List[Dict[str, Any]]] = None,
@@ -1092,6 +1097,8 @@ class Collection:
         Bayesian retrieval without rerank requires ``candidate_size`` with
         ``1 <= size <= candidate_size <= 1000``. With rerank, omit it and use
         ``rerank.candidate_size``. Other query types do not support this field.
+        ``include_subquery_scores=True`` returns the retrieval score of each
+        subquery of a top-level hybrid query as ``subquery_scores`` on every result.
         """
         r, s, t, h = _merge_options(options, retries, server_url, timeout_ms, http_headers)
         response = await self._collections.query_async(
@@ -1101,6 +1108,7 @@ class Collection:
             rerank=rerank,
             size=size,
             candidate_size=candidate_size,
+            include_subquery_scores=include_subquery_scores,
             consistent_read=consistent_read,
             include_vectors=include_vectors,
             sort=sort,
