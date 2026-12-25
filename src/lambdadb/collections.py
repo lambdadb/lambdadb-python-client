@@ -1373,6 +1373,7 @@ class Collections(BaseSDK):
         rerank: Optional[Union[models.RerankConfig, models.RerankConfigTypedDict]] = None,
         size: Optional[int] = None,
         candidate_size: Optional[int] = None,
+        include_subquery_scores: Optional[bool] = None,
         consistent_read: Optional[bool] = False,
         include_vectors: Optional[bool] = False,
         sort: Optional[List[Dict[str, Any]]] = None,
@@ -1394,6 +1395,7 @@ class Collections(BaseSDK):
         :param query: Query object; omit to match all documents. A substring clause is accepted in any clause position.
         :param facets: Up to five keyword fields and their bucket limits (default 10, maximum 100).
         :param candidate_size: Bayesian candidate budget without rerank (size <= candidate_size <= 1000). With rerank, omit and use rerank.candidate_size; unsupported for other queries.
+        :param include_subquery_scores: Set to true to return subquery_scores, the retrieval score of each hybrid subquery, with every result. Requires a top-level hybrid query (rrf, bayesian, mm, or l2); the server rejects other queries with 400. Does not change which documents are returned, their order, or their other scores.
         :param rerank: Optional per-query native reranking. The server runs reranking and handles provider credentials. Omitted/null preserves search behavior; no provider API key is required.
         :param size: Number of documents to return. The maximum number of documents is 1000; zero requires at least one facet.
         :param consistent_read: Overlay eligible inherited and own pending writes on the selected Branch's committed snapshot; ordinary Branch reads use only the snapshot. Allowed on a directly selected Branch or an Alias that currently targets a Branch; the server resolves the Alias. Tag refs and an Alias that targets a Tag already include their fixed inherited writes but reject true with 400; pending bulk imports are excluded until a background build materializes them, and a large pending payload can return 429.
@@ -1425,6 +1427,7 @@ class Collections(BaseSDK):
             request_body=models.QueryCollectionRequestBody(
                 size=size,
                 candidate_size=candidate_size,
+                include_subquery_scores=include_subquery_scores,
                 query=query,
                 rerank=None if rerank is None else models.RerankConfig.model_validate(rerank),
                 facets=None if facets is None else {
@@ -1540,6 +1543,7 @@ class Collections(BaseSDK):
         rerank: Optional[Union[models.RerankConfig, models.RerankConfigTypedDict]] = None,
         size: Optional[int] = None,
         candidate_size: Optional[int] = None,
+        include_subquery_scores: Optional[bool] = None,
         consistent_read: Optional[bool] = False,
         include_vectors: Optional[bool] = False,
         sort: Optional[List[Dict[str, Any]]] = None,
@@ -1561,6 +1565,7 @@ class Collections(BaseSDK):
         :param query: Query object; omit to match all documents. A substring clause is accepted in any clause position.
         :param facets: Up to five keyword fields and their bucket limits (default 10, maximum 100).
         :param candidate_size: Bayesian candidate budget without rerank (size <= candidate_size <= 1000). With rerank, omit and use rerank.candidate_size; unsupported for other queries.
+        :param include_subquery_scores: Set to true to return subquery_scores, the retrieval score of each hybrid subquery, with every result. Requires a top-level hybrid query (rrf, bayesian, mm, or l2); the server rejects other queries with 400. Does not change which documents are returned, their order, or their other scores.
         :param rerank: Optional per-query native reranking. The server runs reranking and handles provider credentials. Omitted/null preserves search behavior; no provider API key is required.
         :param size: Number of documents to return. The maximum number of documents is 1000; zero requires at least one facet.
         :param consistent_read: Overlay eligible inherited and own pending writes on the selected Branch's committed snapshot; ordinary Branch reads use only the snapshot. Allowed on a directly selected Branch or an Alias that currently targets a Branch; the server resolves the Alias. Tag refs and an Alias that targets a Tag already include their fixed inherited writes but reject true with 400; pending bulk imports are excluded until a background build materializes them, and a large pending payload can return 429.
@@ -1592,6 +1597,7 @@ class Collections(BaseSDK):
             request_body=models.QueryCollectionRequestBody(
                 size=size,
                 candidate_size=candidate_size,
+                include_subquery_scores=include_subquery_scores,
                 query=query,
                 rerank=None if rerank is None else models.RerankConfig.model_validate(rerank),
                 facets=None if facets is None else {

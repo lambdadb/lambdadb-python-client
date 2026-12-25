@@ -160,6 +160,10 @@ ordering, including exact ties; it never sorts or rounds results again.
 | `fallback` | Retained original candidate order and search scores; `scoredCount=0`, reason present, no `retrievalScore` or `criteriaVersion`. No partial rerank results are exposed. |
 | No reranking | Original search scores; no top-level `rerank` or `retrievalScore`. |
 
+A hybrid query with `include_subquery_scores=True` returns `subqueryScores` on
+every result for each of these statuses. See
+[subquery scores](../README.md#hybrid-subquery-scores).
+
 Top-level [RerankResponse](models/rerankresponse.md) includes required `status`,
 requested `provider`/`model`, `candidateCount`, `scoredCount`, and stage `took`
 in milliseconds. `resolvedModel`, `reason` and `criteriaVersion` are optional

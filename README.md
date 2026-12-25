@@ -262,6 +262,38 @@ response = client.collection("articles").query(
 With native reranking, omit top-level `candidate_size` and use the rerank budget.
 See [Bayesian search](docs/bayesian-native-embeddings.md) for limits and examples.
 
+### Hybrid subquery scores
+
+Set `include_subquery_scores=True` on a top-level hybrid query (`rrf`,
+`bayesian`, `mm`, or `l2`) to see how each subquery scored every result:
+
+```python
+response = client.collection("articles").query(
+    query={"rrf": [
+        {"queryString": {"query": "body:restore"}},
+        {"knn": {"field": "bodyEmbedding", "queryText": "Restore a saved version", "k": 30}},
+    ]},
+    size=10,
+    include_subquery_scores=True,
+)
+for item in response.results:
+    text_score, vector_score = item.subquery_scores or [None, None]
+    print(item.score, text_score, vector_score)
+```
+
+`subquery_scores` has one entry per subquery, in request order. Each entry is
+the score before fusion normalized, weighted, or ranked it, so the subquery's
+own boost is not applied. `None` means that the document is outside the
+candidates retrieved for that subquery, not that it does not match; `0.0` is a
+computed score. Scales differ between subqueries: `knn` scores are from 0 to 1,
+while text and sparse vector scores have no fixed upper bound and are not
+comparable between queries.
+
+The option does not change which documents are returned, their order, or their
+other scores, and it also works with native reranking. The server returns HTTP
+400 (`BadRequestError`) for any other query type and when a subquery score is
+not a finite number. Without the option, `subquery_scores` is `None`.
+
 ### Choose text analyzers
 
 Text fields in this source checkout accept the 49 names in the [Analyzer reference](docs/models/analyzer.md).
