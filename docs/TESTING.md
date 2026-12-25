@@ -156,7 +156,11 @@ Use the same three connection environment variables as above. The suite creates
 unique collections, tests actual document/query embeddings and native reranking,
 and verifies collection deletion with HTTP 404. It includes Cohere text/image
 `sources`, `queryInputs`, direct and bulk-uploaded vectors on native fields, and
-Cohere reranking, so the server must have Cohere credentials configured. See the
+Cohere reranking, so the server must have Cohere credentials configured. When the
+server answers HTTP 400 `Image embedding is temporarily disabled`, the Cohere test
+checks that rejection for documents and query inputs, emits a `NOT COVERED`
+warning, and still runs every text, direct-vector, bulk and reranking check. Such a
+run does not verify image embedding. See the
 [scoped contract guide](bayesian-native-embeddings.md) for limits and temporary
 project/key cleanup. This repository has no CLI to validate.
 

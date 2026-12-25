@@ -11,6 +11,7 @@ import os
 import struct
 import time
 import uuid
+import warnings
 import zlib
 
 import pytest
@@ -316,6 +317,15 @@ def _png_data_uri(rgb, size=32):
     return "data:image/png;base64," + base64.b64encode(png).decode()
 
 
+def _is_image_embedding_disabled(error):
+    """Whether the server has image embedding turned off; text and direct vectors stay available.
+
+    Only this exact rejection counts, so any other error still fails the test.
+    """
+    return (isinstance(error, errors.BadRequestError) and error.status_code == 400
+            and error.message.endswith("Image embedding is temporarily disabled"))
+
+
 def test_cohere_sources_query_inputs_direct_vectors_and_rerank(live_sdk):
     sdk, names = live_sdk
     name = f"python-cohere-{uuid.uuid4().hex[:12]}"
@@ -344,12 +354,23 @@ def test_cohere_sources_query_inputs_direct_vectors_and_rerank(live_sdk):
         assert (configs["mm"].embedding.dimensions, configs["text"].embedding.dimensions) == (256, 2048)
         coll = sdk.collection(name)
         stage = "generate text/image embeddings and accept a direct vector"
-        coll.docs.upsert(retries=None, docs=[
+        docs = [
             {"id": "red", "title": "Red running shoes", "photos": [red]},
             {"id": "blue", "title": "Blue rain jacket", "photos": [blue]},
             {"id": "plain", "title": "Leather wallet", "photos": []},
             {"id": "direct", "title": "Wool scarf", "mm": direct},
-        ])
+        ]
+        images_disabled = False
+        try:
+            coll.docs.upsert(retries=None, docs=docs)
+        except errors.BadRequestError as error:
+            if not _is_image_embedding_disabled(error):
+                raise
+            images_disabled = True
+            warnings.warn("NOT COVERED: image embedding is disabled on this server; checking its rejection instead")
+            docs[0]["photos"] = []
+            docs[1]["mm"] = [1.0] + [0.0] * 255
+            coll.docs.upsert(retries=None, docs=docs)
         fetched = _wait_query(coll, 4, size=4, consistent_read=True, include_vectors=True)
         vectors = {doc["id"]: doc for doc in fetched.documents}
         assert all(len(doc["mm"]) == 256 and len(doc["text"]) == 2048 for doc in vectors.values())
@@ -359,9 +380,15 @@ def test_cohere_sources_query_inputs_direct_vectors_and_rerank(live_sdk):
         by_text = coll.query(query={"knn": {"field": "text", "queryText": "rain jacket", "k": 4}},
                              size=1, consistent_read=True, retries=None)
         assert by_text.documents[0]["id"] == "blue"
+        query_inputs = [{"type": "text", "value": "red shoes"}, {"type": "image", "value": red}]
+        if images_disabled:
+            with pytest.raises(errors.BadRequestError) as rejected:
+                coll.query(size=1, consistent_read=True, retries=None, query={"knn": {
+                    "field": "mm", "k": 4, "queryInputs": query_inputs}})
+            assert _is_image_embedding_disabled(rejected.value)
+            query_inputs = query_inputs[:1]
         mixed = coll.query(size=1, consistent_read=True, retries=None, query={"knn": {
-            "field": "mm", "k": 4,
-            "queryInputs": [{"type": "text", "value": "red shoes"}, {"type": "image", "value": red}]}})
+            "field": "mm", "k": 4, "queryInputs": query_inputs}})
         assert mixed.documents[0]["id"] == "red"
         raw = coll.query(query={"knn": {"field": "mm", "queryVector": direct, "k": 4}},
                          size=1, consistent_read=True, retries=None)
@@ -388,6 +415,7 @@ def test_cohere_sources_query_inputs_direct_vectors_and_rerank(live_sdk):
             time.sleep(2)
         bulk = coll.docs.fetch(ids=["bulk"], consistent_read=True, include_vectors=True, retries=None).documents[0]
         assert bulk["mm"] == pytest.approx([1.0] + [0.0] * 255)
-        print("Cohere sources, image/text embeddings, queryInputs, direct vectors, bulk and rerank passed")
+        embedded = "text embeddings (images disabled)" if images_disabled else "image/text embeddings"
+        print(f"Cohere sources, {embedded}, queryInputs, direct vectors, bulk and rerank passed")
     except Exception as error:
         pytest.fail(f"{stage}: {type(error).__name__}; HTTP {getattr(error, 'status_code', 'n/a')}", pytrace=False)
