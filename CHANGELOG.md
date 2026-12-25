@@ -4,12 +4,13 @@
 
 - Aligned with the public OpenAPI contract 1.3.0, `reference/api/openapi.json`
   in [lambdadb/docs](https://github.com/lambdadb/docs) at commit
-  `DOCS-COMMIT-PENDING`
+  [`0feec1bab1c86c4a895f08bc92748a3053d91937`](https://github.com/lambdadb/docs/commit/0feec1bab1c86c4a895f08bc92748a3053d91937)
   (SHA-256 `c3eac831b42bd6c82025145322c6cd3d8a3bf203ef5cbd2b5ca5445358fd9790`),
   synced from backend commit
   [`328491388618b8635c2abe5f2dadba67ecf45cbe`](https://github.com/lambdadb/lambdadb/commit/328491388618b8635c2abe5f2dadba67ecf45cbe).
-  `OPENAPI_DOC_VERSION` stays `1.3.0` because the spec's `info.version` did not
-  change. A source pin does not establish deployment.
+  `API_CONTRACT_REVISION` now reports this docs commit; `OPENAPI_DOC_VERSION`
+  stays `1.3.0` because the spec's `info.version` did not change. A source pin
+  does not establish deployment.
 - Add `include_subquery_scores` (`includeSubqueryScores`) to all sync and async
   query methods, `models.QueryCollectionRequestBody` and its TypedDict. It is
   sent only when supplied. With `True`, each result of a top-level hybrid query

@@ -168,10 +168,27 @@ def test_bayesian_and_rerank(live_sdk):
             assert caught.value.status_code == 400
             time.sleep(0.15)
         print(f"Bayesian retrieval and {len(invalid)} server HTTP 400 checks passed")
+        stage = "subquery scores"
+        assert all(hit.subquery_scores is None for hit in baseline.results)
+        for method in ("rrf", "mm", "l2", "bayesian"):
+            response = coll.query(query={method: [LEXICAL, VECTOR]}, size=3, consistent_read=True,
+                                  candidate_size=30 if method == "bayesian" else None,
+                                  include_subquery_scores=True, retries=None)
+            subquery_scores = {hit.doc["id"]: hit.subquery_scores for hit in response.results}
+            assert set(subquery_scores) == {"one", "two", "three"}
+            for doc_id, (lexical_score, vector_score) in subquery_scores.items():
+                # "three" does not match the text subquery.
+                assert (lexical_score is None) == (doc_id == "three")
+                assert lexical_score is None or math.isfinite(lexical_score)
+                assert math.isfinite(vector_score)
+        with pytest.raises(errors.BadRequestError):
+            coll.query(query=LEXICAL, size=3, consistent_read=True, include_subquery_scores=True, retries=None)
+        print("Subquery scores returned for every hybrid method; non-hybrid query rejected with HTTP 400")
         stage = "Bayesian native reranking"
         scores = {hit.doc["id"]: hit.score for hit in baseline.results}
         for async_mode in (False, True):
-            request = dict(query=query, size=2, consistent_read=True, rerank={**RERANK, "candidateSize": 30}, retries=None)
+            request = dict(query=query, size=2, consistent_read=True, include_subquery_scores=True,
+                           rerank={**RERANK, "candidateSize": 30}, retries=None)
             if async_mode:
                 async def run(**kwargs):
                     async with LambdaDB(
@@ -191,7 +208,8 @@ def test_bayesian_and_rerank(live_sdk):
             for hit in response.results:
                 assert math.isfinite(hit.score) and 0 <= hit.score <= 1
                 assert hit.retrieval_score == pytest.approx(scores[hit.doc["id"]])
-            print(f"Bayesian rerank applied: async={async_mode}, candidate/scored=3/3, retrievalScore preserved")
+                assert hit.subquery_scores == pytest.approx(subquery_scores[hit.doc["id"]])
+            print(f"Bayesian rerank applied: async={async_mode}, candidate/scored=3/3, retrievalScore and subqueryScores preserved")
         stage = "expanded query and rerank count limits"
         for size in (101, 1000):
             expanded = {**args, "size": size, "candidate_size": 1000}
